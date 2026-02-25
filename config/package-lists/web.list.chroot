@@ -1,0 +1,28 @@
+# ZEX OS - Web Application Security Tools
+
+# Web Vulnerability Scanners
+nikto
+dirb
+gobuster
+wpscan
+droopescan
+wappalyzer
+whatweb
+cewl
+commix
+sqlmap
+xsser
+fimap
+
+# Web Proxies
+burpsuite
+owasp-zap
+mitmproxy
+bettercap
+
+# Web Development & Testing
+curl
+wget
+httpx
+gauntlt
+jacoco

@@ -1,0 +1,30 @@
+[Plymouth Theme]
+Name=ZEX OS
+Description=ZEX OS Security Distribution
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/ZEX-OS
+ScriptFile=/usr/share/plymouth/themes/ZEX-OS/ZEX-OS.script
+
+# Progress bar properties
+ProgressBarUseGradient=true
+ProgressBarFirstColor=0,210,255
+ProgressBarSecondColor=0,100,200
+ProgressBarThirdColor=0,50,150
+ProgressBarBorderColor=0,0,0
+
+# Message properties
+MessageTextColor=255,255,255
+MessageFontSize=36
+MessageFont=ZEX-Sans
+
+# Background
+BackgroundStartColor=0,0,0
+BackgroundEndColor=20,20,40
+
+# Logo
+ShowLogo=true
+LogoSize=150
+LogoX=50%
+LogoY=40%

@@ -1,0 +1,42 @@
+# GRUB Theme for ZEX OS
+# ZEX OS v1.0.0 - Advanced Security Distribution
+
+title-text: "ZEX OS v1.0.0"
+title-color: "#00d2ff"
+title-font: "Unicode"
+
+message-font: "Unicode"
+message-color: "#ffffff"
+
++ boot_menu {
+    left = 50%
+    top = 50%
+    width = 60%
+    height = 60%
+    
+    item_color = "#ffffff"
+    selected_item_color = "#00d2ff"
+    item_height = 30
+    item_padding = 5
+    item_icon_space = 15
+    
+    boot_menu_background = "#000000c0"
+    
+    selected_item_pixmap = "select.png"
+    
+    icon = "left_arrow.png" {
+        left = 0
+        width = 24
+    }
+}
+
++ progress_bar {
+    left = 20%
+    top = 85%
+    width = 60%
+    height = 20
+    
+    border = 0
+    fill_color = "#00d2ff"
+    background_color = "#000000"
+}

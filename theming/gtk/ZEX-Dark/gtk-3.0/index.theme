@@ -1,0 +1,28 @@
+[Theme]
+Name=ZEX-Dark
+Description=ZEX OS Dark Theme with Neon Blue Accents
+Author=ZEX Team
+Version=1.0.0
+Type=Xft
+
+[Settings]
+gtk-application-prefer-dark-theme=1
+gtk-theme-name=ZEX-Dark
+gtk-icon-theme-name=ZEX-Icons
+gtk-cursor-theme-name=ZEX-Cursor
+gtk-cursor-theme-size=24
+gtk-font-name=Ubuntu 11
+gtk-toolbar-style=GTK_TOOLBAR_BOTH_HORIZ
+gtk-toolbar-icon-size=GTK_ICON_SIZE_LARGE_TOOLBAR
+gtk-button-images=0
+gtk-menu-images=0
+gtk-enable-event-sounds=1
+gtk-enable-input-feedback-sounds=0
+gtk-xft-antialias=1
+gtk-xft-hinting=1
+gtk-xft-hintstyle=hintslight
+gtk-xft-rgba=rgb
+gtk-decoration-layout=:minimize,maximize,close
+
+[Engine]
+engine=adwaita

@@ -1,0 +1,33 @@
+# ZEX OS - Digital Forensics Tools
+
+# File Recovery
+testdisk
+photorec
+foremost
+extundelete
+scalpel
+magicrescue
+
+# Memory Forensics
+volatility
+libforensics2600
+
+# Network Forensics
+netsniff-ng
+multitail
+xplico
+networkminer
+positional
+
+# Steganography
+steghide
+stegsolve
+zsteg
+foremost
+
+# Disk Forensics
+autopsy
+the Sleuth Kit
+dcfldd
+ddrescue
+guymager

@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+"""
+ZEX Control Center - ZEX Security Hub
+Version: 1.0.0
+
+A professional GTK-based control center for ZEX OS
+providing system monitoring, tool launching, and security controls.
+"""
+
+import sys
+import os
+import subprocess
+import threading
+import time
+
+# Try importing GTK, fall back to warning if not available
+try:
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk, Gdk, GObject, GLib
+    GTK_AVAILABLE = True
+except (ImportError, ValueError):
+    GTK_AVAILABLE = False
+
+# Configuration
+APP_NAME = "ZEX Security Hub"
+APP_VERSION = "1.0.0"
+ZEX_COLOR = "#00d2ff"
+ZEX_DARK = "#1a1a2e"
+ZEX_LIGHT = "#252540"
+
+class ZEXControlCenter:
+    """Main application class for ZEX Control Center"""
+    
+    def __init__(self):
+        self.builder = Gtk.Builder()
+        self.builder.set_translation_domain('zex-control-center')
+        
+        # Load UI
+        ui_file = "/usr/share/zex-control-center/zex-control-center.ui"
+        if os.path.exists(ui_file):
+            self.builder.add_from_file(ui_file)
+        else:
+            # Create UI programmatically if file doesn't exist
+            self.create_ui()
+        
+        # Connect signals
+        self.builder.connect_signals(self)
+        
+        # Get main window
+        self.window = self.builder.get_object("main_window")
+        if not self.window:
+            self.window = Gtk.Window(title=f"{APP_NAME} v{APP_VERSION}")
+            self.window.set_default_size(900, 650)
+            self.window.set_position(Gtk.WindowPosition.CENTER)
+            self.window.set_border_width(10)
+        
+        # Apply ZEX styling
+        self.apply_styling()
+        
+        # Start system monitoring
+        self.start_monitoring()
+        
+        # Load system info
+        self.load_system_info()
+    
+    def apply_styling(self):
+        """Apply ZEX custom styling to the application"""
+        css_provider = Gtk.CssProvider()
+        css = f"""
+            window {{
+                background-color: {ZEX_DARK};
+                color: #e0e0e0;
+            }}
+            .header {{
+                background-color: #16162a;
+                color: {ZEX_COLOR};
+                font-size: 18px;
+                font-weight: bold;
+            }}
+            .card {{
+                background-color: {ZEX_LIGHT};
+                border: 1px solid #3a3a5a;
+                border-radius: 8px;
+                padding: 12px;
+            }}
+            .button-zex {{
+                background-color: {ZEX_COLOR};
+                color: #000000;
+                border: none;
+                border-radius: 6px;
+                padding: 10px 20px;
+                font-weight: bold;
+            }}
+            .button-zex:hover {{
+                background-color: #66e0ff;
+            }}
+            .button-tool {{
+                background-color: #2a2a4a;
+                color: #e0e0e0;
+                border: 1px solid #3a3a5a;
+                border-radius: 6px;
+                padding: 8px 16px;
+            }}
+            .button-tool:hover {{
+                background-color: #3a3a5a;
+                border-color: {ZEX_COLOR};
+            }}
+            .label-title {{
+                color: {ZEX_COLOR};
+                font-size: 14px;
+                font-weight: bold;
+            }}
+            .label-value {{
+                color: #ffffff;
+                font-size: 24px;
+                font-weight: bold;
+            }}
+            .status-ok {{
+                color: #00ff88;
+            }}
+            .status-warning {{
+                color: #ffaa00;
+            }}
+            .status-danger {{
+                color: #ff3366;
+            }}
+        """
+        try:
+            css_provider.load_from_data(css.encode('utf-8'))
+            screen = Gdk.Screen.get_default()
+            Gtk.StyleContext.add_provider_for_screen(
+                screen, css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            )
+        except:
+            pass
+    
+    def create_ui(self):
+        """Create the UI programmatically"""
+        # Main window
+        self.window = Gtk.Window(title=f"{APP_NAME} v{APP_VERSION}")
+        self.window.set_default_size(900, 650)
+        self.window.set_position(Gtk.WindowPosition.CENTER)
+        
+        # Main container
+        main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.window.add(main_box)
+        
+        # Header
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        header.set_property("halign", Gtk.Align.CENTER)
+        header.set_property("margin-bottom", 10)
+        header.set_style_class("header")
+        
+        title_label = Gtk.Label()
+        title_label.set_markup(f"<span size='20000' weight='bold' color='{ZEX_COLOR}'>🛡️ {APP_NAME}</span>")
+        header.pack_start(title_label, True, True, 0)
+        
+        main_box.pack_start(header, False, False, 0)
+        
+        # Content area
+        content = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
+        content.set_property("margin", 10)
+        main_box.pack_start(content, True, True, 0)
+        
+        # Left panel - Tools
+        tools_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        tools_box.set_size_request(300, -1)
+        
+        # System Status Card
+        status_card = self.create_card("System Status")
+        self.cpu_label = Gtk.Label("CPU: 0%")
+        self.ram_label = Gtk.Label("RAM: 0%")
+        self.disk_label = Gtk.Label("Disk: 0%")
+        status_card.pack_start(self.cpu_label, True, True, 5)
+        status_card.pack_start(self.ram_label, True, True, 5)
+        status_card.pack_start(self.disk_label, True, True, 5)
+        tools_box.pack_start(status_card, False, False, 0)
+        
+        # Network Info Card
+        net_card = self.create_card("Network Status")
+        self.ip_label = Gtk.Label("IP: N/A")
+        self.interface_label = Gtk.Label("Interface: N/A")
+        net_card.pack_start(self.ip_label, True, True, 5)
+        net_card.pack_start(self.interface_label, True, True, 5)
+        tools_box.pack_start(net_card, False, False, 0)
+        
+        content.pack_start(tools_box, False, False, 0)
+        
+        # Right panel - Tool Launchers
+        right_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        
+        # Security Tools
+        tools_label = Gtk.Label()
+        tools_label.set_markup("<span size='14000' weight='bold' color='#00d2ff'>🔧 Security Tools</span>")
+        tools_label.set_property("margin-bottom", 10)
+        right_panel.pack_start(tools_label, False, False, 0)
+        
+        # Tool buttons grid
+        tools_grid = Gtk.Grid()
+        tools_grid.set_row_spacing(10)
+        tools_grid.set_column_spacing(10)
+        
+        tools = [
+            ("Nmap", "zexscan"),
+            ("Wireshark", "wireshark"),
+            ("Metasploit", "msfconsole"),
+            ("Burp Suite", "burpsuite"),
+            ("SQLMap", "sqlmap"),
+            ("Hydra", "hydra"),
+            ("Aircrack-ng", "aircrack-ng"),
+            ("John", "john"),
+        ]
+        
+        row = 0
+        col = 0
+        for name, cmd in tools:
+            btn = Gtk.Button(label=name)
+            btn.connect("clicked", self.launch_tool, cmd)
+            btn.set_size_request(120, 40)
+            tools_grid.attach(btn, col, row, 1, 1)
+            col += 1
+            if col > 1:
+                col = 0
+                row += 1
+        
+        right_panel.pack_start(tools_grid, False, False, 0)
+        
+        # Quick Actions
+        actions_label = Gtk.Label()
+        actions_label.set_markup("<span size='14000' weight='bold' color='#00d2ff'>⚡ Quick Actions</span>")
+        actions_label.set_property("margin-top", 20)
+        actions_label.set_property("margin-bottom", 10)
+        right_panel.pack_start(actions_label, False, False, 0)
+        
+        actions_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        
+        update_btn = Gtk.Button(label="🔄 Update System")
+        update_btn.connect("clicked", self.run_update)
+        actions_box.pack_start(update_btn, True, True, 0)
+        
+        firewall_btn = Gtk.Button(label="🛡️ Firewall")
+        firewall_btn.connect("clicked", self.toggle_firewall)
+        actions_box.pack_start(firewall_btn, True, True, 0)
+        
+        status_btn = Gtk.Button(label="📊 System Status")
+        status_btn.connect("clicked", self.show_status)
+        actions_box.pack_start(status_btn, True, True, 0)
+        
+        right_panel.pack_start(actions_box, False, False, 0)
+        
+        content.pack_start(right_panel, True, True, 0)
+        
+        # Footer
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        footer.set_property("halign", Gtk.Align.CENTER)
+        footer.set_property("margin-top", 10)
+        
+        version_label = Gtk.Label(f"ZEX OS v{APP_VERSION} | {APP_NAME}")
+        footer.pack_start(version_label, True, True, 0)
+        
+        main_box.pack_start(footer, False, False, 0)
+        
+        # Store references
+        self.builder = Gtk.Builder()
+    
+    def create_card(self, title):
+        """Create a styled card widget"""
+        frame = Gtk.Frame()
+        frame.set_property("shadow-type", Gtk.ShadowType.NONE)
+        frame.set_style_class("card")
+        
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        box.set_property("margin", 10)
+        
+        title_label = Gtk.Label()
+        title_label.set_markup(f"<span size='12000' weight='bold' color='{ZEX_COLOR}'>{title}</span>")
+        title_label.set_property("halign", Gtk.Align.START)
+        box.pack_start(title_label, False, False, 0)
+        
+        frame.add(box)
+        return frame
+    
+    def load_system_info(self):
+        """Load initial system information"""
+        try:
+            # Get hostname
+            hostname = os.uname().nodename
+            print(f"Hostname: {hostname}")
+        except:
+            pass
+    
+    def start_monitoring(self):
+        """Start system monitoring thread"""
+        monitor_thread = threading.Thread(target=self.monitor_system, daemon=True)
+        monitor_thread.start()
+    
+    def monitor_system(self):
+        """Monitor system resources"""
+        while True:
+            try:
+                # CPU usage
+                with open('/proc/loadavg', 'r') as f:
+                    load = f.read().split()[0]
+                
+                # Memory usage
+                with open('/proc/meminfo', 'r') as f:
+                    meminfo = f.read()
+                    mem_total = int([l for l in meminfo.split('\n') if 'MemTotal' in l][0].split()[1])
+                    mem_available = int([l for l in meminfo.split('\n') if 'MemAvailable' in l][0].split()[1])
+                    mem_used = mem_total - mem_available
+                    mem_percent = (mem_used / mem_total) * 100
+                
+                # Update UI
+                GLib.idle_add(self.update_system_display, load, mem_percent)
+                
+            except Exception as e:
+                print(f"Monitor error: {e}")
+            
+            time.sleep(2)
+    
+    def update_system_display(self, cpu, mem):
+        """Update system display in UI"""
+        try:
+            if hasattr(self, 'cpu_label'):
+                self.cpu_label.set_text(f"CPU: {cpu}")
+            if hasattr(self, 'ram_label'):
+                self.ram_label.set_text(f"RAM: {mem:.1f}%")
+        except:
+            pass
+    
+    def launch_tool(self, widget, tool_name):
+        """Launch a security tool"""
+        try:
+            subprocess.Popen([tool_name], shell=True)
+            print(f"Launched: {tool_name}")
+        except Exception as e:
+            print(f"Error launching {tool_name}: {e}")
+            self.show_error(f"Failed to launch {tool_name}")
+    
+    def run_update(self, widget):
+        """Run system update"""
+        dialog = Gtk.MessageDialog(
+            self.window,
+            Gtk.DialogFlags.MODAL,
+            Gtk.MessageType.INFO,
+            Gtk.ButtonsType.OK_CANCEL,
+            "Run system update? This will update all packages."
+        )
+        response = dialog.run()
+        dialog.destroy()
+        
+        if response == Gtk.ResponseType.OK:
+            try:
+                subprocess.Popen(["x-terminal-emulator", "-e", "sudo apt update && sudo apt upgrade -y"])
+            except:
+                subprocess.Popen(["sudo", "apt", "update"])
+    
+    def toggle_firewall(self, widget):
+        """Toggle firewall status"""
+        dialog = Gtk.MessageDialog(
+            self.window,
+            Gtk.DialogFlags.MODAL,
+            Gtk.MessageType.QUESTION,
+            Gtk.ButtonsType.YES_NO,
+            "Would you like to enable or disable the firewall?"
+        )
+        dialog.add_buttons("Enable", 1, "Disable", 2, "Cancel", 3)
+        response = dialog.run()
+        dialog.destroy()
+        
+        if response == 1:
+            subprocess.Popen(["sudo", "ufw", "enable"])
+            self.show_info("Firewall enabled!")
+        elif response == 2:
+            subprocess.Popen(["sudo", "ufw", "disable"])
+            self.show_info("Firewall disabled!")
+    
+    def show_status(self, widget):
+        """Show detailed system status"""
+        try:
+            subprocess.Popen(["x-terminal-emulator", "-e", "neofetch && echo '' && df -h && echo '' && free -h"])
+        except:
+            subprocess.Popen(["neofetch"])
+    
+    def show_info(self, message):
+        """Show information dialog"""
+        dialog = Gtk.MessageDialog(
+            self.window,
+            Gtk.DialogFlags.MODAL,
+            Gtk.MessageType.INFO,
+            Gtk.ButtonsType.OK,
+            message
+        )
+        dialog.run()
+        dialog.destroy()
+    
+    def show_error(self, message):
+        """Show error dialog"""
+        dialog = Gtk.MessageDialog(
+            self.window,
+            Gtk.DialogFlags.MODAL,
+            Gtk.MessageType.ERROR,
+            Gtk.ButtonsType.OK,
+            message
+        )
+        dialog.run()
+        dialog.destroy()
+    
+    def run(self):
+        """Run the application"""
+        self.window.connect("destroy", Gtk.main_quit)
+        self.window.show_all()
+        Gtk.main()
+
+
+def main():
+    """Main entry point"""
+    if not GTK_AVAILABLE:
+        print("WARNING: GTK not available. Running in CLI mode.")
+        print(f"{APP_NAME} v{APP_VERSION}")
+        print("\nTo use the GUI, install GTK3:")
+        print("  sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0")
+        print("\nLaunching CLI interface...")
+        
+        # Simple CLI interface
+        print("\n=== ZEX Control Center ===")
+        print("1. System Status")
+        print("2. Launch Nmap")
+        print("3. Launch Wireshark")
+        print("4. Update System")
+        print("5. Firewall Status")
+        print("6. Exit")
+        
+        while True:
+            try:
+                choice = input("\nSelect option: ").strip()
+                if choice == "1":
+                    os.system("neofetch")
+                elif choice == "2":
+                    os.system("nmap")
+                elif choice == "3":
+                    os.system("wireshark")
+                elif choice == "4":
+                    os.system("sudo apt update && sudo apt upgrade -y")
+                elif choice == "5":
+                    os.system("sudo ufw status verbose")
+                elif choice == "6":
+                    break
+            except KeyboardInterrupt:
+                break
+        
+        return
+    
+    app = ZEXControlCenter()
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

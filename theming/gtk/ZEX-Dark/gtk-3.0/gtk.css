@@ -1,0 +1,300 @@
+/* ZEX OS GTK Theme - ZEX-Dark */
+/* Version: 1.0.0 */
+/* Professional Dark Theme with Neon Blue Accents */
+
+* {
+    engine: adwaita;
+    
+    /* ZEX Brand Colors */
+    -ZEX-primary: #00d2ff;
+    -ZEX-accent: #00d2ff;
+    
+    /* Dark Theme Base */
+    bg-color: #1a1a2e;
+    base-color: #252540;
+    dark-color: #0f0f1a;
+    fg-color: #e0e0e0;
+    text-color: #e0e0e0;
+    border-color: #3a3a5a;
+    
+    /* Button Colors */
+    button-color: #2a2a4a;
+    button-hover: #3a3a5a;
+    button-active: #00d2ff;
+    
+    /* Link Colors */
+    link-color: #00d2ff;
+    visited-link-color: #0099cc;
+    
+    /* Selection */
+    selected-bg-color: #0099cc;
+    selected-fg-color: #ffffff;
+    
+    /* Titlebar */
+    titlebar-bg-color: #16162a;
+    titlebar-fg-color: #e0e0e0;
+    
+    /* Scrollbar */
+    scrollbar-color: #3a3a5a;
+    scrollbar-slider: #00d2ff;
+}
+
+/* WIDGET STYLES */
+
+ GtkWindow {
+    background-color: #1a1a2e;
+    color: #e0e0e0;
+}
+
+ GtkLabel {
+    color: #e0e0e0;
+}
+
+ GtkButton {
+    background-color: #2a2a4a;
+    color: #e0e0e0;
+    border: 1px solid #3a3a5a;
+    border-radius: 4px;
+    padding: 6px 12px;
+}
+
+ GtkButton:hover {
+    background-color: #3a3a5a;
+    border-color: #00d2ff;
+}
+
+ GtkButton:active {
+    background-color: #0099cc;
+    color: #ffffff;
+}
+
+ GtkButton.suggested-action {
+    background-color: #00d2ff;
+    color: #000000;
+    border: none;
+}
+
+ GtkButton.destructive-action {
+    background-color: #ff3366;
+    color: #ffffff;
+    border: none;
+}
+
+ GtkEntry {
+    background-color: #0f0f1a;
+    color: #e0e0e0;
+    border: 1px solid #3a3a5a;
+    border-radius: 4px;
+    padding: 6px;
+}
+
+ GtkEntry:focus {
+    border-color: #00d2ff;
+    box-shadow: 0 0 0 2px rgba(0, 210, 255, 0.2);
+}
+
+ GtkMenu {
+    background-color: #252540;
+    color: #e0e0e0;
+    border: 1px solid #3a3a5a;
+    border-radius: 6px;
+    padding: 4px;
+}
+
+ GtkMenuItem {
+    background-color: transparent;
+    color: #e0e0e0;
+    border-radius: 4px;
+    padding: 6px 12px;
+}
+
+ GtkMenuItem:hover {
+    background-color: #0099cc;
+    color: #ffffff;
+}
+
+ GtkScrollbar {
+    background-color: #1a1a2e;
+}
+
+ GtkScrollbar.slider {
+    background-color: #3a3a5a;
+    border-radius: 10px;
+}
+
+ GtkScrollbar.slider:hover {
+    background-color: #00d2ff;
+}
+
+ GtkProgressBar {
+    background-color: #0f0f1a;
+    border-radius: 4px;
+}
+
+ GtkProgressBar.progress {
+    background-color: #00d2ff;
+    border-radius: 4px;
+}
+
+ GtkProgressBar.trough {
+    background-color: #0f0f1a;
+    border: 1px solid #3a3a5a;
+    border-radius: 4px;
+}
+
+ GtkSwitch {
+    background-color: #0f0f1a;
+    border: 1px solid #3a3a5a;
+    border-radius: 12px;
+}
+
+ GtkSwitch.slider {
+    background-color: #00d2ff;
+    border-radius: 10px;
+}
+
+ GtkCheckButton {
+    color: #e0e0e0;
+}
+
+ GtkCheckButton:checked {
+    color: #00d2ff;
+}
+
+ GtkPopover {
+    background-color: #252540;
+    border: 1px solid #3a3a5a;
+    border-radius: 8px;
+}
+
+ GtkHeaderBar {
+    background: linear-gradient(180deg, #1a1a2e 0%, #16162a 100%);
+    border-bottom: 1px solid #2a2a4a;
+    color: #e0e0e0;
+}
+
+ GtkHeaderBar.titlebar {
+    background-color: #16162a;
+    color: #e0e0e0;
+}
+
+ GtkHeaderBar Button {
+    background-color: transparent;
+    border: none;
+}
+
+ GtkHeaderBar Button:hover {
+    background-color: #2a2a4a;
+}
+
+ GtkSidebar {
+    background-color: #16162a;
+    color: #e0e0e0;
+}
+
+ GtkList {
+    background-color: #1a1a2e;
+    color: #e0e0e0;
+}
+
+ GtkListBoxRow {
+    background-color: transparent;
+    border-radius: 4px;
+}
+
+ GtkListBoxRow:hover {
+    background-color: #2a2a4a;
+}
+
+ GtkListBoxRow:selected {
+    background-color: #0099cc;
+    color: #ffffff;
+}
+
+ GtkTooltip {
+    background-color: #252540;
+    color: #e0e0e0;
+    border: 1px solid #00d2ff;
+    border-radius: 4px;
+    padding: 6px;
+}
+
+ GtkTextView {
+    background-color: #0f0f1a;
+    color: #e0e0e0;
+}
+
+ GtkScale {
+    background-color: #0f0f1a;
+}
+
+ GtkScale.slider {
+    background-color: #00d2ff;
+    border: none;
+}
+
+ GtkScale.trough {
+    background-color: #0f0f1a;
+    border: 1px solid #3a3a5a;
+}
+
+ GtkSpinner {
+    color: #00d2ff;
+}
+
+/* CARD STYLE */
+.card {
+    background-color: #252540;
+    border: 1px solid #3a3a5a;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+/* ZEX CUSTOM CLASSES */
+.zex-accent {
+    color: #00d2ff;
+}
+
+.zex-success {
+    color: #00ff88;
+}
+
+.zex-warning {
+    color: #ffaa00;
+}
+
+.zex-danger {
+    color: #ff3366;
+}
+
+/* XFCE PANEL */
+.xfce4-panel {
+    background-color: #16162a;
+    color: #e0e0e0;
+}
+
+.xfce4-panel button {
+    background-color: transparent;
+    border: none;
+    color: #e0e0e0;
+}
+
+.xfce4-panel button:hover {
+    background-color: #2a2a4a;
+    color: #00d2ff;
+}
+
+/* TERMINAL */
+VteTerminal {
+    background-color: #0f0f1a;
+    color: #e0e0e0;
+}
+
+/* FILE MANAGER */
+.nautilus-window {
+    background-color: #1a1a2e;
+}
+
+.nautilus-sidebar {
+    background-color: #16162a;
+}

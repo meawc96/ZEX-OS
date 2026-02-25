@@ -1,0 +1,103 @@
+# ZEX OS GTK2 Theme Configuration
+# Part of ZEX-Dark Theme
+
+gtk-theme-name = "ZEX-Dark"
+gtk-icon-theme-name = "ZEX-Icons"
+gtk-cursor-theme-name = "ZEX-Cursor"
+gtk-font-name = "Ubuntu 11"
+
+style "zex-default" {
+    bg[NORMAL] = "#1a1a2e"
+    bg[ACTIVE] = "#252540"
+    bg[PRELIGHT] = "#2a2a4a"
+    bg[SELECTED] = "#0099cc"
+    fg[NORMAL] = "#e0e0e0"
+    fg[ACTIVE] = "#e0e0e0"
+    fg[PRELIGHT] = "#ffffff"
+    fg[SELECTED] = "#ffffff"
+    base[NORMAL] = "#252540"
+    base[ACTIVE] = "#0f0f1a"
+    base[PRELIGHT] = "#2a2a4a"
+    text[NORMAL] = "#e0e0e0"
+    text[ACTIVE] = "#e0e0e0"
+    text[PRELIGHT] = "#ffffff"
+    text[SELECTED] = "#ffffff"
+    border[NORMAL] = "#3a3a5a"
+    border[ACTIVE] = "#00d2ff"
+    border[PRELIGHT] = "#00d2ff"
+    
+    # Button styling
+    engine "adwaita" {
+        }
+}
+
+style "zex-button" {
+    bg[NORMAL] = "#2a2a4a"
+    bg[ACTIVE] = "#0099cc"
+    bg[PRELIGHT] = "#3a3a5a"
+    fg[NORMAL] = "#e0e0e0"
+    fg[ACTIVE] = "#ffffff"
+    fg[PRELIGHT] = "#ffffff"
+    border[NORMAL] = "#3a3a5a"
+    border[ACTIVE] = "#00d2ff"
+    border[PRELIGHT] = "#00d2ff"
+}
+
+style "zex-entry" {
+    bg[NORMAL] = "#0f0f1a"
+    bg[ACTIVE] = "#0f0f1a"
+    bg[PRELIGHT] = "#0f0f1a"
+    fg[NORMAL] = "#e0e0e0"
+    fg[ACTIVE] = "#e0e0e0"
+    fg[PRELIGHT] = "#ffffff"
+    border[NORMAL] = "#3a3a5a"
+    border[ACTIVE] = "#00d2ff"
+    border[PRELIGHT] = "#00d2ff"
+    text[NORMAL] = "#e0e0e0"
+    text[ACTIVE] = "#e0e0e0"
+    text[PRELIGHT] = "#ffffff"
+}
+
+style "zex-toolbar" {
+    bg[NORMAL] = "#16162a"
+    bg[ACTIVE] = "#1a1a2e"
+    bg[PRELIGHT] = "#2a2a4a"
+    fg[NORMAL] = "#e0e0e0"
+    fg[ACTIVE] = "#00d2ff"
+    fg[PRELIGHT] = "#00d2ff"
+}
+
+style "zex-scrollbar" {
+    bg[NORMAL] = "#1a1a2e"
+    bg[ACTIVE] = "#0f0f1a"
+    bg[PRELIGHT] = "#0f0f1a"
+    fg[NORMAL] = "#3a3a5a"
+    fg[ACTIVE] = "#00d2ff"
+    fg[PRELIGHT] = "#00d2ff"
+}
+
+style "zex-menu" {
+    bg[NORMAL] = "#252540"
+    bg[ACTIVE] = "#0099cc"
+    bg[PRELIGHT] = "#0099cc"
+    fg[NORMAL] = "#e0e0e0"
+    fg[ACTIVE] = "#ffffff"
+    fg[PRELIGHT] = "#ffffff"
+}
+
+style "zex-menu-item" {
+    bg[NORMAL] = "transparent"
+    bg[ACTIVE] = "#0099cc"
+    bg[PRELIGHT] = "#0099cc"
+    fg[NORMAL] = "#e0e0e0"
+    fg[ACTIVE] = "#ffffff"
+    fg[PRELIGHT] = "#ffffff"
+}
+
+widget_class "*" style "zex-default"
+widget_class "*.<GtkButton>" style "zex-button"
+widget_class "*.<GtkEntry>" style "zex-entry"
+widget_class "*.<GtkToolbar>" style "zex-toolbar"
+widget_class "*.<GtkScrollbar>" style "zex-scrollbar"
+widget_class "*.<GtkMenu>" style "zex-menu"
+widget_class "*.<GtkMenuItem>" style "zex-menu-item"

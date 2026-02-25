@@ -1,0 +1,381 @@
+#!/bin/bash
+# ZEX STATUS - System Dashboard
+# Version: 1.0.0
+# Author: ZEX Team
+
+VERSION="1.0.0"
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+print_banner() {
+    clear
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║${NC}  ██╗    ██╗███████╗██╗      ██████╗  ██████╗                   ${CYAN}║"
+    echo "║${NC}  ██║    ██║██╔════╝██║     ╚════██╗ ╚═════╗                   ${CYAN}║"
+    echo "║${NC}  ██║ █∧ ██║█████═▄▄█████████▄▄████████                       ${CYAN}║"
+    echo "║${NC}  ╚═░▒▒═══░░░░══════════════════════════                     ${CYAN}║"
+    echo -e "${CYAN}║${NC}              ZEX STATUS v${VERSION}                              ${CYAN}║"
+    echo -e "${CYAN}║${NC}              System Dashboard                             ${CYAN}║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+}
+
+# Get system information
+get_system_info() {
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                     SYSTEM INFORMATION                        ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    # Hostname
+    HOSTNAME=$(hostname)
+    echo -e "${GREEN}[+] Hostname:${NC} $HOSTNAME"
+    
+    # OS Info
+    if [ -f /etc/os-release ]; then
+        . /etc/os-release
+        echo -e "${GREEN}[+] OS:${NC} $PRETTY_NAME"
+    fi
+    
+    # Kernel
+    KERNEL=$(uname -r)
+    echo -e "${GREEN}[+] Kernel:${NC} $KERNEL"
+    
+    # Architecture
+    ARCH=$(uname -m)
+    echo -e "${GREEN}[+] Architecture:${NC} $ARCH"
+    
+    # Uptime
+    UPTIME=$(uptime -p 2>/dev/null || uptime)
+    echo -e "${GREEN}[+] Uptime:${NC} $UPTIME"
+    
+    # Load Average
+    LOAD=$(cat /proc/loadavg | awk '{print $1, $2, $3}')
+    echo -e "${GREEN}[+] Load Average:${NC} $LOAD"
+    
+    echo ""
+}
+
+# Get CPU information
+get_cpu_info() {
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                        CPU STATUS                            ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    # CPU Model
+    if [ -f /proc/cpuinfo ]; then
+        CPU_MODEL=$(grep "model name" /proc/cpuinfo | head -1 | cut -d':' -f2 | xargs)
+        echo -e "${GREEN}[+] CPU Model:${NC} $CPU_MODEL"
+        
+        # CPU Cores
+        CORES=$(grep -c ^processor /proc/cpuinfo)
+        echo -e "${GREEN}[+] CPU Cores:${NC} $CORES"
+    fi
+    
+    # CPU Usage
+    CPU_USAGE=$(top -bn1 | grep "Cpu(s)" | awk '{print $2}' | cut -d'%' -f1)
+    echo -e "${GREEN}[+] CPU Usage:${NC} ${CPU_USAGE}%"
+    
+    # Temperature (if available)
+    if [ -f /sys/class/thermal/thermal_zone0/temp ]; then
+        TEMP=$(cat /sys/class/thermal/thermal_zone0/temp | cut -c1-2)
+        echo -e "${GREEN}[+] Temperature:${NC} ${TEMP}°C"
+    fi
+    
+    echo ""
+}
+
+# Get memory information
+get_memory_info() {
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                       MEMORY STATUS                          ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    if command -v free &> /dev/null; then
+        free -h | head -2 | tail -1 | awk '{print "    Total: " $2 "\n    Used: " $3 "\n    Free: " $4}'
+        
+        # Memory percentage
+        MEM_TOTAL=$(free -m | grep Mem | awk '{print $2}')
+        MEM_USED=$(free -m | grep Mem | awk '{print $3}')
+        MEM_PERCENT=$((MEM_USED * 100 / MEM_TOTAL))
+        echo -e "${GREEN}[+] Memory Usage:${NC} ${MEM_PERCENT}%"
+    fi
+    
+    echo ""
+}
+
+# Get disk information
+get_disk_info() {
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                       DISK STATUS                            ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    df -h | grep -v "tmpfs" | grep -v "loop" | tail -n+2 | while read line; do
+        FS=$(echo $line | awk '{print $1}')
+        SIZE=$(echo $line | awk '{print $2}')
+        USED=$(echo $line | awk '{print $3}')
+        AVAIL=$(echo $line | awk '{print $4}')
+        USE=$(echo $line | awk '{print $5}')
+        MOUNT=$(echo $line | awk '{print $6}')
+        
+        echo -e "${GREEN}[+] $MOUNT${NC}"
+        echo "      Size: $SIZE | Used: $USED | Available: $AVAIL | Use: $USE"
+    done
+    
+    echo ""
+}
+
+# Get network information
+get_network_info() {
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                      NETWORK STATUS                          ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    # Public IP
+    PUBLIC_IP=$(curl -s ifconfig.me 2>/dev/null || echo "N/A")
+    echo -e "${GREEN}[+] Public IP:${NC} $PUBLIC_IP"
+    
+    # Network interfaces
+    echo -e "${GREEN}[+] Network Interfaces:${NC}"
+    ip addr show | grep "inet " | grep -v "127.0.0.1" | while read line; do
+        IFACE=$(echo $line | awk '{print $NF}')
+        IP=$(echo $line | awk '{print $2}' | cut -d'/' -f1)
+        echo "      $IFACE: $IP"
+    done
+    
+    # Default gateway
+    GATEWAY=$(ip route | grep default | awk '{print $3}' | head -1)
+    echo -e "${GREEN}[+] Default Gateway:${NC} $GATEWAY"
+    
+    # DNS servers
+    if [ -f /etc/resolv.conf ]; then
+        DNS=$(grep nameserver /etc/resolv.conf | awk '{print $2}' | tr '\n' ' ')
+        echo -e "${GREEN}[+] DNS Servers:${NC} $DNS"
+    fi
+    
+    echo ""
+}
+
+# Get security status
+get_security_status() {
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                     SECURITY STATUS                          ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    # Firewall status
+    if command -v ufw &> /dev/null; then
+        UFW_STATUS=$(ufw status 2>/dev/null | head -1 | awk '{print $2}')
+        if [ "$UFW_STATUS" = "active" ]; then
+            echo -e "${GREEN}[+] Firewall (UFW):${NC} Active"
+        else
+            echo -e "${YELLOW}[!] Firewall (UFW):${NC} Inactive"
+        fi
+    fi
+    
+    # SSH service
+    if systemctl is-active ssh &> /dev/null; then
+        echo -e "${GREEN}[+] SSH:${NC} Running"
+    else
+        echo -e "${YELLOW}[!] SSH:${NC} Not running"
+    fi
+    
+    # Open ports
+    if command -v ss &> /dev/null; then
+        echo -e "${GREEN}[+] Open Ports:${NC}"
+        ss -tuln | grep LISTEN | awk '{print $1, $5}' | grep -v "127.0.0.1" | head -5 | while read line; do
+            echo "      $line"
+        done
+    fi
+    
+    # Failed login attempts
+    FAILED=$(lastb 2>/dev/null | wc -l)
+    if [ "$FAILED" -gt 0 ]; then
+        echo -e "${RED}[!] Failed Login Attempts:${NC} $FAILED"
+    else
+        echo -e "${GREEN}[+] Failed Login Attempts:${NC} 0"
+    fi
+    
+    echo ""
+}
+
+# Get service status
+get_services_status() {
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                      SERVICE STATUS                          ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    SERVICES=("apache2" "nginx" "mysql" "postgresql" "docker" "redis-server" "ssh" "UFW")
+    
+    for svc in "${SERVICES[@]}"; do
+        if [ "$svc" = "UFW" ]; then
+            if command -v ufw &> /dev/null; then
+                STATUS=$(ufw status 2>/dev/null | head -1 | awk '{print $2}')
+                if [ "$STATUS" = "active" ]; then
+                    echo -e "${GREEN}[+] $svc:${NC} Active"
+                else
+                    echo -e "${YELLOW}[!] $svc:${NC} Inactive"
+                fi
+            fi
+        elif systemctl list-unit-files | grep -q "^$svc.service"; then
+            if systemctl is-active $svc &> /dev/null; then
+                echo -e "${GREEN}[+] $svc:${NC} Running"
+            else
+                echo -e "${YELLOW}[!] $svc:${NC} Stopped"
+            fi
+        fi
+    done
+    
+    echo ""
+}
+
+# Get ZEX system info
+get_zex_info() {
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                       ZEX STATUS                            ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    # ZEX Version
+    if [ -f /etc/zex_version ]; then
+        ZEX_VER=$(cat /etc/zex_version)
+        echo -e "${GREEN}[+] ZEX OS Version:${NC} $ZEX_VER"
+    else
+        echo -e "${GREEN}[+] ZEX OS Version:${NC} $VERSION"
+    fi
+    
+    # ZEX Tools
+    echo -e "${GREEN}[+] ZEX Tools:${NC}"
+    echo "      zexscan    - Network scanner (Nmap wrapper)"
+    echo "      zexrecon   - Reconnaissance toolkit"
+    echo "      zexupdate  - System updater"
+    echo "      zexstatus  - This dashboard"
+    echo "      zexshield  - Firewall control"
+    echo "      zex        - System information"
+    
+    # ZSH Version
+    if command -v zsh &> /dev/null; then
+        ZSH_VER=$(zsh --version)
+        echo -e "${GREEN}[+] ZSH Version:${NC} $ZSH_VER"
+    fi
+    
+    echo ""
+}
+
+# Usage function
+usage() {
+    echo -e "${YELLOW}Usage:${NC} zexstatus [OPTIONS]"
+    echo ""
+    echo -e "${YELLOW}Options:${NC}"
+    echo "  -s, --system           System information only"
+    echo "  -c, --cpu             CPU information only"
+    echo "  -m, --memory          Memory information only"
+    echo "  -d, --disk            Disk information only"
+    echo "  -n, --network         Network information only"
+    echo "  -S, --security        Security status only"
+    echo "  -S, --services        Service status only"
+    echo "  -z, --zex             ZEX information only"
+    echo "  -a, --all             Full status report (default)"
+    echo "  -h, --help            Show this help"
+    echo ""
+}
+
+# Parse arguments
+SHOW_ALL=true
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -h|--help)
+            print_banner
+            usage
+            exit 0
+            ;;
+        -s|--system)
+            SHOW_SYSTEM=true
+            SHOW_ALL=false
+            shift
+            ;;
+        -c|--cpu)
+            SHOW_CPU=true
+            SHOW_ALL=false
+            shift
+            ;;
+        -m|--memory)
+            SHOW_MEM=true
+            SHOW_ALL=false
+            shift
+            ;;
+        -d|--disk)
+            SHOW_DISK=true
+            SHOW_ALL=false
+            shift
+            ;;
+        -n|--network)
+            SHOW_NET=true
+            SHOW_ALL=false
+            shift
+            ;;
+        -S|--security)
+            SHOW_SEC=true
+            SHOW_ALL=false
+            shift
+            ;;
+        --services)
+            SHOW_SVC=true
+            SHOW_ALL=false
+            shift
+            ;;
+        -z|--zex)
+            SHOW_ZEX=true
+            SHOW_ALL=false
+            shift
+            ;;
+        -a|--all)
+            SHOW_ALL=true
+            shift
+            ;;
+        *)
+            echo -e "${RED}Unknown option: $1${NC}"
+            usage
+            exit 1
+            ;;
+    esac
+done
+
+# Main
+print_banner
+
+if [ "$SHOW_ALL" = true ]; then
+    get_system_info
+    get_cpu_info
+    get_memory_info
+    get_disk_info
+    get_network_info
+    get_security_status
+    get_services_status
+    get_zex_info
+else
+    [ "$SHOW_SYSTEM" = true ] && get_system_info
+    [ "$SHOW_CPU" = true ] && get_cpu_info
+    [ "$SHOW_MEM" = true ] && get_memory_info
+    [ "$SHOW_DISK" = true ] && get_disk_info
+    [ "$SHOW_NET" = true ] && get_network_info
+    [ "$SHOW_SEC" = true ] && get_security_status
+    [ "$SHOW_SVC" = true ] && get_services_status
+    [ "$SHOW_ZEX" = true ] && get_zex_info
+fi
+
+echo -e "${CYAN}════════════════════════════════════════════════════════════${NC}"
+echo -e "${GREEN} Dashboard complete! ${NC}Run 'zexstatus --all' for full report"
+echo -e "${CYAN}════════════════════════════════════════════════════════════${NC}"

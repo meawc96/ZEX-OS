@@ -1,0 +1,224 @@
+#!/bin/bash
+# ZEX UPDATE - Smart System Updater
+# Version: 1.0.0
+# Author: ZEX Team
+
+VERSION="1.0.0"
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Check if running as root
+if [ "$EUID" -ne 0 ]; then
+    echo -e "${YELLOW}Note: Running as user. Some operations may require sudo.${NC}"
+    SUDO="sudo"
+else
+    SUDO=""
+fi
+
+print_banner() {
+    clear
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║${NC}  ██╗    ██╗███████╗██╗      ██████╗  ██████╗                   ${CYAN}║"
+    echo "║${NC}  ██║    ██║██╔════╝██║     ╚════██╗ ╚═════╗                   ${CYAN}║"
+    echo "║${NC}  ██║ █∧ ██║█████═▄▄█████████▄▄████████                       ${CYAN}║"
+    echo "║${NC}  ╚═░▒▒═══░░░░══════════════════════════                     ${CYAN}║"
+    echo -e "${CYAN}║${NC}              ZEX UPDATE v${VERSION}                             ${CYAN}║"
+    echo -e "${CYAN}║${NC}              Smart System Updater                        ${CYAN}║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+}
+
+usage() {
+    echo -e "${YELLOW}Usage:${NC} zexupdate [OPTIONS]"
+    echo ""
+    echo -e "${YELLOW}Options:${NC}"
+    echo "  -u, --update            Run system update"
+    echo "  -c, --clean             Clean old packages"
+    echo "  -d, --dist-upgrade      Distribution upgrade"
+    echo "  -s, --security          Install security updates only"
+    echo "  -a, --all               Full update + clean"
+    echo "  -k, --check             Check for updates without installing"
+    echo "  -h, --help              Show this help"
+    echo ""
+    echo -e "${YELLOW}Examples:${NC}"
+    echo "  zexupdate --check"
+    echo "  zexupdate --update"
+    echo "  zexupdate --all"
+}
+
+# Check for updates
+check_updates() {
+    echo -e "${BLUE}[*] Checking for updates...${NC}"
+    echo ""
+    $SUDO apt update
+    echo ""
+    
+    # Count upgrades
+    UPDATES=$($SUDO apt list --upgradable 2>/dev/null | wc -l)
+    UPDATES=$((UPDATES - 1))  # Remove header
+    
+    if [ $UPDATES -gt 0 ]; then
+        echo -e "${GREEN}[+] $UPDATES packages can be upgraded${NC}"
+    else
+        echo -e "${GREEN}[+] System is up to date!${NC}"
+    fi
+}
+
+# Run system update
+do_update() {
+    echo -e "${BLUE}[*] Updating package lists...${NC}"
+    $SUDO apt update
+    
+    echo ""
+    echo -e "${BLUE}[*] Installing upgrades...${NC}"
+    $SUDO apt upgrade -y
+    
+    echo ""
+    echo -e "${GREEN}[+] Update complete!${NC}"
+}
+
+# Distribution upgrade
+do_dist_upgrade() {
+    echo -e "${BLUE}[*] Running distribution upgrade...${NC}"
+    $SUDO apt update
+    $SUDO apt full-upgrade -y
+    
+    echo ""
+    echo -e "${GREEN}[+] Distribution upgrade complete!${NC}"
+}
+
+# Install security updates only
+do_security() {
+    echo -e "${BLUE}[*] Installing security updates...${NC}"
+    $SUDO apt update
+    $SUDO apt upgrade -y security
+    
+    echo ""
+    echo -e "${GREEN}[+] Security updates installed!${NC}"
+}
+
+# Clean system
+do_clean() {
+    echo -e "${BLUE}[*] Cleaning system...${NC}"
+    
+    # Remove old kernels
+    echo -e "${BLUE}[*] Removing old kernels...${NC}"
+    $SUDO apt autoremove -y
+    
+    # Clean apt cache
+    echo -e "${BLUE}[*] Cleaning apt cache...${NC}"
+    $SUDO apt clean
+    
+    # Clean thumbnail cache
+    echo -e "${BLUE}[*] Cleaning thumbnail cache...${NC}"
+    rm -rf ~/.cache/thumbnails/*
+    
+    # Clean temp files
+    echo -e "${BLUE}[*] Cleaning temp files...${NC}"
+    rm -rf /tmp/*
+    
+    # Clean logs
+    echo -e "${BLUE}[*] Cleaning old logs...${NC}"
+    $SUDO journalctl --vacuum-time=7d
+    
+    echo ""
+    echo -e "${GREEN}[+] System cleaned!${NC}"
+}
+
+# Full update
+do_all() {
+    echo -e "${YELLOW}[*] Running full system update...${NC}"
+    echo ""
+    
+    do_update
+    echo ""
+    
+    do_dist_upgrade
+    echo ""
+    
+    do_clean
+    echo ""
+    
+    # Show disk space saved
+    echo -e "${BLUE}[*] Disk usage:${NC}"
+    df -h / | tail -1
+    
+    echo ""
+    echo -e "${GREEN}[========================================"
+    echo "  Full Update Complete!"
+    echo -e "========================================${NC}"
+}
+
+# Main
+if [ $# -eq 0 ]; then
+    print_banner
+    check_updates
+    echo ""
+    echo -e "${YELLOW}Run 'zexupdate --all' to perform a full update.${NC}"
+    exit 0
+fi
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -h|--help)
+            print_banner
+            usage
+            exit 0
+            ;;
+        -k|--check)
+            CHECK=true
+            shift
+            ;;
+        -u|--update)
+            UPDATE=true
+            shift
+            ;;
+        -d|--dist-upgrade)
+            DIST_UPGRADE=true
+            shift
+            ;;
+        -s|--security)
+            SECURITY=true
+            shift
+            ;;
+        -c|--clean)
+            CLEAN=true
+            shift
+            ;;
+        -a|--all)
+            ALL=true
+            shift
+            ;;
+        *)
+            echo -e "${RED}Unknown option: $1${NC}"
+            usage
+            exit 1
+            ;;
+    esac
+done
+
+print_banner
+
+if [ "$CHECK" = true ]; then
+    check_updates
+elif [ "$ALL" = true ]; then
+    do_all
+elif [ "$UPDATE" = true ]; then
+    do_update
+elif [ "$DIST_UPGRADE" = true ]; then
+    do_dist_upgrade
+elif [ "$SECURITY" = true ]; then
+    do_security
+elif [ "$CLEAN" = true ]; then
+    do_clean
+else
+    check_updates
+    echo ""
+    echo -e "${YELLOW}Run 'zexupdate --help' for more options.${NC}"
+fi

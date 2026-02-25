@@ -1,0 +1,285 @@
+#!/bin/bash
+# ZEX SHIELD - Firewall Control
+# Version: 1.0.0
+# Author: ZEX Team
+
+VERSION="1.0.0"
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Check if running as root
+if [ "$EUID" -ne 0 ]; then
+    SUDO="sudo"
+else
+    SUDO=""
+fi
+
+print_banner() {
+    clear
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║${NC}  ██╗    ██╗███████╗██╗      ██████╗  ██████╗                   ${CYAN}║"
+    echo "║${NC}  ██║    ██║██╔════╝██║     ╚════██╗ ╚═════╗                   ${CYAN}║"
+    echo "║${NC}  ██║ █∧ ██║█████═▄▄█████████▄▄████████                       ${CYAN}║"
+    echo "║${NC}  ╚═░▒▒═══░░░░══════════════════════════                     ${CYAN}║"
+    echo -e "${CYAN}║${NC}            ZEX SHIELD v${VERSION}                             ${CYAN}║"
+    echo -e "${CYAN}║${NC}            Firewall Control                             ${CYAN}║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+}
+
+# Check if UFW is installed
+check_ufw() {
+    if ! command -v ufw &> /dev/null; then
+        echo -e "${RED}Error: UFW is not installed${NC}"
+        echo "Install with: sudo apt install ufw"
+        exit 1
+    fi
+}
+
+# Get status
+show_status() {
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                      FIREWALL STATUS                          ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    STATUS=$($SUDO ufw status 2>/dev/null | head -1 | awk '{print $2}')
+    
+    if [ "$STATUS" = "active" ]; then
+        echo -e "${GREEN}╔═══════════════════════════════════════════════════════════╗"
+        echo "║                     FIREWALL: ACTIVE                         ║"
+        echo -e "${GREEN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    else
+        echo -e "${RED}╔═══════════════════════════════════════════════════════════╗"
+        echo "║                   FIREWALL: INACTIVE                         ║"
+        echo -e "${RED}╚═══════════════════════════════════════════════════════════╝${NC}"
+    fi
+    
+    echo ""
+    $SUDO ufw status verbose
+    echo ""
+    
+    # Show rules
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                        RULES LIST                             ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    $SUDO ufw list numbered
+}
+
+# Enable firewall
+enable_firewall() {
+    echo -e "${YELLOW}[*] Enabling firewall...${NC}"
+    $SUDO ufw --force enable
+    $SUDO ufw default deny incoming
+    $SUDO ufw default allow outgoing
+    
+    echo ""
+    echo -e "${GREEN}[+] Firewall enabled!${NC}"
+    echo -e "${GREEN}[+] Default policy: Deny incoming, Allow outgoing${NC}"
+}
+
+# Disable firewall
+disable_firewall() {
+    echo -e "${YELLOW}[*] Disabling firewall...${NC}"
+    $SUDO ufw disable
+    
+    echo ""
+    echo -e "${GREEN}[+] Firewall disabled!${NC}"
+    echo -e "${YELLOW}[!] Warning: System is now unprotected!${NC}"
+}
+
+# Reset firewall
+reset_firewall() {
+    echo -e "${YELLOW}[*] Resetting firewall to defaults...${NC}"
+    
+    dialog() {
+        read -p "$1 [y/N]: " response
+        case $response in
+            [yY][eE][sS]|[yY]) return 0 ;;
+            *) return 1 ;;
+        esac
+    }
+    
+    if dialog "This will reset all firewall rules. Continue?"; then
+        $SUDO ufw --force reset
+        $SUDO ufw default deny incoming
+        $SUDO ufw default allow outgoing
+        echo ""
+        echo -e "${GREEN}[+] Firewall reset complete!${NC}"
+    else
+        echo ""
+        echo -e "${YELLOW}[!] Reset cancelled${NC}"
+    fi
+}
+
+# Add rule
+add_rule() {
+    PORT=$1
+    PROTOCOL=$2
+    ACTION=$3
+    
+    if [ -z "$PORT" ]; then
+        echo -e "${RED}Error: No port specified${NC}"
+        usage
+        exit 1
+    fi
+    
+    if [ -z "$PROTOCOL" ]; then
+        PROTOCOL="tcp"
+    fi
+    
+    if [ -z "$ACTION" ]; then
+        ACTION="allow"
+    fi
+    
+    echo -e "${BLUE}[*] Adding rule: $ACTION $PORT/$PROTOCOL${NC}"
+    $SUDO ufw $ACTION $PORT/$PROTOCOL
+    
+    echo ""
+    echo -e "${GREEN}[+] Rule added successfully!${NC}"
+}
+
+# Remove rule
+remove_rule() {
+    RULE_NUM=$1
+    
+    if [ -z "$RULE_NUM" ]; then
+        echo -e "${RED}Error: No rule number specified${NC}"
+        echo "Use 'zexshield list' to see rule numbers"
+        exit 1
+    fi
+    
+    echo -e "${YELLOW}[*] Removing rule $RULE_NUM...${NC}"
+    $SUDO ufw delete $RULE_NUM
+    
+    echo ""
+    echo -e "${GREEN}[+] Rule removed successfully!${NC}"
+}
+
+# Common ports quick actions
+common_ports() {
+    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗"
+    echo "║                    COMMON PORT QUICK ACTIONS                 ║"
+    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    echo -e "${GREEN}[1]${NC} Allow HTTP (80/tcp)"
+    echo -e "${GREEN}[2]${NC} Allow HTTPS (443/tcp)"
+    echo -e "${GREEN}[3]${NC} Allow SSH (22/tcp)"
+    echo -e "${GREEN}[4]${NC} Allow FTP (21/tcp)"
+    echo -e "${GREEN}[5]${NC} Allow MySQL (3306/tcp)"
+    echo -e "${GREEN}[6]${NC} Allow PostgreSQL (5432/tcp)"
+    echo -e "${GREEN}[7]${NC} Allow Docker (2375/tcp)"
+    echo -e "${GREEN}[8]${NC} Allow Samba (445/tcp)"
+    echo -e "${GREEN}[9]${NC} Block HTTP (80/tcp)"
+    echo -e "${GREEN}[10]${NC} Block HTTPS (443/tcp)"
+    echo -e "${GREEN}[11]${NC} Block SSH (22/tcp)"
+    echo -e "${GREEN}[0]${NC} Back to main menu"
+    echo ""
+    
+    read -p "Select option: " choice
+    
+    case $choice in
+        1) add_rule 80 tcp allow ;;
+        2) add_rule 443 tcp allow ;;
+        3) add_rule 22 tcp allow ;;
+        4) add_rule 21 tcp allow ;;
+        5) add_rule 3306 tcp allow ;;
+        6) add_rule 5432 tcp allow ;;
+        7) add_rule 2375 tcp allow ;;
+        8) add_rule 445 tcp allow ;;
+        9) add_rule 80 tcp deny ;;
+        10) add_rule 443 tcp deny ;;
+        11) add_rule 22 tcp deny ;;
+        0) exit 0 ;;
+        *) echo -e "${RED}Invalid option${NC}" ;;
+    esac
+}
+
+# Usage function
+usage() {
+    echo -e "${YELLOW}Usage:${NC} zexshield [OPTIONS]"
+    echo ""
+    echo -e "${YELLOW}Options:${NC}"
+    echo "  status, -s            Show firewall status"
+    echo "  enable, -e            Enable firewall"
+    echo "  disable, -d           Disable firewall"
+    echo "  reset, -r             Reset firewall to defaults"
+    echo "  list, -l              List all rules"
+    echo "  allow PORT            Allow port (e.g., zexshield allow 80)"
+    echo "  deny PORT             Deny port (e.g., zexshield deny 80)"
+    echo "  delete RULE_NUM       Delete rule by number"
+    echo "  common, -c            Common port quick actions"
+    echo "  help, -h              Show this help"
+    echo ""
+    echo -e "${YELLOW}Examples:${NC}"
+    echo "  zexshield status"
+    echo "  zexshield enable"
+    echo "  zexshield allow 80"
+    echo "  zexshield allow 443 tcp"
+    echo "  zexshield deny 22"
+    echo "  zexshield delete 1"
+}
+
+# Main
+check_ufw
+
+if [ $# -eq 0 ]; then
+    print_banner
+    show_status
+    exit 0
+fi
+
+case $1 in
+    status|-s)
+        print_banner
+        show_status
+        ;;
+    enable|-e)
+        print_banner
+        enable_firewall
+        ;;
+    disable|-d)
+        print_banner
+        disable_firewall
+        ;;
+    reset|-r)
+        print_banner
+        reset_firewall
+        ;;
+    list|-l)
+        show_status
+        ;;
+    allow)
+        print_banner
+        add_rule $2 $3 allow
+        ;;
+    deny)
+        print_banner
+        add_rule $2 $3 deny
+        ;;
+    delete)
+        print_banner
+        remove_rule $2
+        ;;
+    common|-c)
+        print_banner
+        common_ports
+        ;;
+    help|-h)
+        print_banner
+        usage
+        ;;
+    *)
+        echo -e "${RED}Unknown option: $1${NC}"
+        usage
+        exit 1
+        ;;
+esac

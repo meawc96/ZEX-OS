@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+    <wallpaper deleted="false">
+        <name>ZEX Cyber Dark</name>
+        <filename>/usr/share/backgrounds/zex/zex-cyber-dark.xml</filename>
+        <filename-common>/usr/share/backgrounds/zex/zex-cyber-dark.xml</filename-common>
+        <options>zoom</options>
+        <shade_type>solid</shade_type>
+        <pcolor>#1a1a2e</pcolor>
+        <scolor>#0f0f1a</scolor>
+        <author>ZEX Team</author>
+        <copyright>ZEX OS v1.0.0</copyright>
+    </wallpaper>
+    <wallpaper deleted="false">
+        <name>ZEX Neon Grid</name>
+        <filename>/usr/share/backgrounds/zex/zex-neon-grid.xml</filename>
+        <filename-common>/usr/share/backgrounds/zex/zex-neon-grid.xml</filename-common>
+        <options>zoom</options>
+        <shade_type>solid</shade_type>
+        <pcolor>#0a0a14</pcolor>
+        <scolor>#050510</scolor>
+        <author>ZEX Team</author>
+        <copyright>ZEX OS v1.0.0</copyright>
+    </wallpaper>
+    <wallpaper deleted="false">
+        <name>ZEX Matrix</name>
+        <filename>/usr/share/backgrounds/zex/zex-matrix.xml</filename>
+        <filename-common>/usr/share/backgrounds/zex/zex-matrix.xml</filename-common>
+        <options>zoom</options>
+        <shade_type>solid</shade_type>
+        <pcolor>#001100</pcolor>
+        <scolor>#000800</scolor>
+        <author>ZEX Team</author>
+        <copyright>ZEX OS v1.0.0</copyright>
+    </wallpaper>
+</wallpapers>

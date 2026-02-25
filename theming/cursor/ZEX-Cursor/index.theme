@@ -1,0 +1,108 @@
+[Icon Theme]
+Name=ZEX-Cursor
+Comment=ZEX OS Custom Cursor Theme - Neon Blue
+Inherits=Adwaita
+X-XCursor-Size=24
+X-XCursor-Size-Touch=48
+X-XCursor-Size-Precise=8
+
+# ZEX Cursor Configuration
+# Uses Adwaita cursors with ZEX branding
+# Primary color: #00d2ff (Neon Blue)
+# Fallback: Adwaita default cursors
+
+[Cursor Left Ptr]
+24 0 0 left_ptr.png 2 2
+30 0 0 left_ptr.png 3 3
+36 0 0 left_ptr.png 3 3
+48 0 0 left_ptr.png 4 4
+60 0 0 left_ptr.png 5 5
+72 0 0 left_ptr.png 6 6
+
+[Cursor Centered]
+24 0 0 left_ptr.png 2 2
+30 0 0 left_ptr.png 3 3
+
+[Cursor Link]
+24 0 0 link.png 2 2
+
+[Cursor Unavailable]
+24 0 0 unread.png 2 2
+
+[Cursor Text]
+24 0 0 text.png 2 2
+
+[Cursor Vertical Text]
+24 0 0 vertical-text.png 2 2
+
+[Cursor Move]
+24 0 0 move.png 2 2
+
+[Cursor Copy]
+24 0 0 copy.png 2 2
+
+[Cursor Alias]
+24 0 0 alias.png 2 2
+
+[Cursor No Drop]
+24 0 0 no-drop.png 2 2
+
+[Cursor Progress]
+24 0 0 progress.png 2 2
+
+[Cursor Grab]
+24 0 0 grab.png 2 2
+
+[Cursor Grabbing]
+24 0 0 grabbing.png 2 2
+
+[Cursor Resize Column]
+24 0 0 resize-column.png 2 2
+
+[Cursor Resize Row]
+24 0 0 resize-row.png 2 2
+
+[Cursor Resize North]
+24 0 0 n-resize.png 2 2
+
+[Cursor Resize South]
+24 0 0 s-resize.png 2 2
+
+[Cursor Resize East]
+24 0 0 e-resize.png 2 2
+
+[Cursor Resize West]
+24 0 0 w-resize.png 2 2
+
+[Cursor Resize North-East]
+24 0 0 ne-resize.png 2 2
+
+[Cursor Resize North-West]
+24 0 0 nw-resize.png 2 2
+
+[Cursor Resize South-East]
+24 0 0 se-resize.png 2 2
+
+[Cursor Resize South-West]
+24 0 0 sw-resize.png 2 2
+
+[Cursor Crosshair]
+24 0 0 crosshair.png 2 2
+
+[Cursor Pointer]
+24 0 0 pointer.png 2 2
+
+[Cursor Help]
+24 0 0 help.png 2 2
+
+[Cursor Cell]
+24 0 0 cell.png 2 2
+
+[Cursor Route]
+24 0 0 route.png 2 2
+
+[Cursor Zoom In]
+24 0 0 zoom-in.png 2 2
+
+[Cursor Zoom Out]
+24 0 0 zoom-out.png 2 2

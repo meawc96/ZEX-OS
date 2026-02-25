@@ -1,0 +1,23 @@
+#!/bin/bash
+# ZEX OS Live-Build Auto Configuration
+
+set -e
+
+lb config noauto \
+    --architecture amd64 \
+    --distribution kali-rolling \
+    --variant xfce \
+    --binary-images iso-hybrid \
+    --bootloader grub \
+    --iso-volume "ZEX-OS v1.0.0" \
+    --archive-areas "main contrib non-free non-free-firmware" \
+    --apt-source-archives kali-rolling \
+    --firmware-chroot true \
+    --updates false \
+    --security false \
+    --cache true \
+    --cache-indices true \
+    --apt-options "--yes -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold" \
+    --apt-update true \
+    --bootstrap-keyring kali-archive-keyring \
+    --debootstrap-options "--keyring=/usr/share/keyrings/kali-archive-keyring.gpg"

@@ -1,0 +1,272 @@
+#!/bin/bash
+# ZEX OS Custom Hooks - Post-install customization
+# Version: 1.0.0
+
+set -e
+
+echo "=============================================="
+echo "  ZEX OS v1.0.0 - Applying Customizations"
+echo "=============================================="
+echo ""
+
+# ===================
+# SYSTEM IDENTITY
+# ===================
+echo "[*] Setting system identity..."
+
+# Set ZSH as default shell for root
+usermod -s /bin/zsh root 2>/dev/null || true
+
+# Enable ZEX branding
+echo "ZEX OS v1.0.0" > /etc/zex_version
+echo "ZEX OS" > /etc/hostname
+hostnamectl set-hostname "ZEX-OS" 2>/dev/null || true
+
+# ===================
+# ZEX USER CREATION
+# ===================
+echo "[*] Creating ZEX user..."
+
+# Check if user exists
+if ! id -u ZEX &>/dev/null; then
+    # Create ZEX user with password (default: ZEX)
+    # Password will be changed on first login for installed systems
+    useradd -m -s /bin/zsh -G sudo,wireshark,www-data,adm,cdrom,dip,plugdev -p '$6$rounds=656000$zexsalt$hashedpassword' ZEX 2>/dev/null || true
+    
+    # Set default password for Live mode (will be forced to change on install)
+    echo "ZEX:ZEX" | chpasswd 2>/dev/null || true
+    
+    # Create ZEX user directories
+    mkdir -p /home/ZEX
+    chown -R ZEX:ZEX /home/ZEX
+    
+    echo "[+] ZEX user created with default credentials (Live mode)"
+else
+    echo "[+] ZEX user already exists"
+fi
+
+# ===================
+# SHELL CONFIGURATION
+# ===================
+echo "[*] Configuring ZSH shell..."
+
+# Copy ZSH configuration
+if [ -f /etc/skel/.zshrc ]; then
+    cp /etc/skel/.zshrc /root/.zshrc 2>/dev/null || true
+    chown root:root /root/.zshrc 2>/dev/null || true
+fi
+
+# Set ZSH as default for all users
+chsh -s /bin/zsh root 2>/dev/null || true
+
+# ===================
+# LIGHTDM CONFIGURATION
+# ===================
+echo "[*] Configuring LightDM..."
+
+# Create LightDM configuration directory
+mkdir -p /etc/lightdm/lightdm.conf.d
+
+# Create LightDM configuration
+cat > /etc/lightdm/lightdm.conf.d/50-zex.conf << 'EOF'
+[Seat:*]
+greeter-hide-users=false
+allow-guest=false
+greeter-show-manual-login=true
+greeter-session=lightdm-gtk-greeter
+user-session=xfce
+autologin-user=ZEX
+autologin-user-timeout=0
+
+# GTK Settings
+gtk-theme-name=ZEX-Dark
+gtk-icon-theme-name=ZEX-Icons
+gtk-cursor-theme-name=ZEX-Cursor
+EOF
+
+# ===================
+# PLYMOUTH THEME
+# ===================
+echo "[*] Configuring Plymouth boot splash..."
+
+# Install Plymouth theme
+if [ -d /usr/share/plymouth/themes/ZEX-OS ]; then
+    update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/ZEX-OS/ZEX-OS.plymouth 100 2>/dev/null || true
+    plymouth-set-default-theme ZEX-OS 2>/dev/null || true
+fi
+
+# ===================
+# GRUB CONFIGURATION
+# ===================
+echo "[*] Configuring GRUB bootloader..."
+
+# Update GRUB theme if exists
+if [ -d /boot/grub/themes ]; then
+    update-grub 2>/dev/null || true
+fi
+
+# ===================
+# ZEX DIRECTORIES
+# ===================
+echo "[*] Creating ZEX directories..."
+
+mkdir -p /opt/zex-tools
+mkdir -p /opt/zex-recon
+mkdir -p /opt/zex-scripts
+mkdir -p /usr/local/bin/zex-tools
+mkdir -p /usr/share/zex-control-center
+
+# Set permissions
+chmod 755 /opt/zex-tools
+chmod 755 /opt/zex-recon
+chmod 755 /opt/zex-scripts
+chmod 755 /usr/local/bin/zex-tools
+
+# ===================
+# PYTHON AND GTK
+# ===================
+echo "[*] Configuring Python and GTK..."
+
+# Ensure Python GTK bindings are available
+# (should be installed via packages)
+
+# ===================
+# PERMISSIONS
+# ===================
+echo "[*] Setting file permissions..."
+
+# Make ZEX scripts executable
+chmod +x /usr/local/bin/zexscan 2>/dev/null || true
+chmod +x /usr/local/bin/zexrecon 2>/dev/null || true
+chmod +x /usr/local/bin/zexupdate 2>/dev/null || true
+chmod +x /usr/local/bin/zexstatus 2>/dev/null || true
+chmod +x /usr/local/bin/zexshield 2>/dev/null || true
+chmod +x /usr/local/bin/zex-control-center 2>/dev/null || true
+chmod +x /usr/local/bin/zex 2>/dev/null || true
+
+# ===================
+# XDG AUTOSTART
+# ===================
+echo "[*] Configuring autostart..."
+
+mkdir -p /etc/xdg/autostart
+
+# ZEX Control Center autostart
+cat > /etc/xdg/autostart/zex-control-center.desktop << 'EOF'
+[Desktop Entry]
+Type=Application
+Name=ZEX Security Hub
+Comment=ZEX OS Control Center
+Exec=/usr/local/bin/zex-control-center
+Icon=zex-logo
+Terminal=false
+Categories=System;Security;
+EOF
+
+# ===================
+# GTK SETTINGS
+# ===================
+echo "[*] Configuring GTK settings..."
+
+mkdir -p /etc/gtk-3.0
+
+# GTK settings
+cat > /etc/gtk-3.0/settings.ini << 'EOF'
+[Settings]
+gtk-application-prefer-dark-theme=1
+gtk-theme-name=ZEX-Dark
+gtk-icon-theme-name=ZEX-Icons
+gtk-cursor-theme-name=ZEX-Cursor
+gtk-font-name=Ubuntu 11
+EOF
+
+# ===================
+# XFCE CONFIGURATION
+# ===================
+echo "[*] Configuring XFCE desktop..."
+
+mkdir -p /etc/xdg/xfce4
+
+# XFCE session configuration
+cat > /etc/xdg/xfce4/xfce4-session.rc << 'EOF'
+[General]
+StartupSession=default
+CountdownForKill=5
+CountdownForKillValue=60
+
+[Session]
+SessionName=Default
+ClientId_0=xfce4-panel
+ClientId_1=xfdesktop
+ClientId_2=xfce4-session
+EOF
+
+# ===================
+# FIREWALL (UFW)
+# ===================
+echo "[*] Configuring firewall..."
+
+# Install UFW if not present (via package)
+# Configure default policies
+if command -v ufw &>/dev/null; then
+    ufw --force enable 2>/dev/null || true
+    ufw default deny incoming 2>/dev/null || true
+    ufw default allow outgoing 2>/dev/null || true
+    echo "[+] Firewall configured"
+fi
+
+# ===================
+# SYSTEM OPTIMIZATION
+# ===================
+echo "[*] Optimizing system..."
+
+# Disable unnecessary services (if possible in chroot)
+# These will be handled by package selections
+
+# ===================
+# BRANDING
+# ===================
+echo "[*] Applying ZEX branding..."
+
+# Create issue.net banner
+cat > /etc/issue.net << 'EOF'
+
+  ██╗    ██╗███████╗██╗      ██████╗  ██████╗
+  ██║    ██║██╔════╝██║     ╚════██╗ ╚═════
+  ██║ █∧ ██║█████═▄▄█████████▄▄████████
+  ╚═░▒▒═══░░░░════════════════════════
+
+        ZEX OS v1.0.0 - Security Distribution
+        Type 'zex' for system information
+
+EOF
+
+# Copy to issue for TTY
+cp /etc/issue.net /etc/issue
+
+# ===================
+# MOTD
+# ===================
+echo "[*] Configuring message of the day..."
+
+cat > /etc/profile.d/zex-motd.sh << 'EOF'
+#!/bin/sh
+echo ""
+echo "  ██╗    ██╗███████╗██╗      ██████╗  ██████╗"
+echo "  ██║    ██║██╔════╝██║     ╚════██╗ ╚═════"
+echo "  ██║ █∧ ██║█████═▄▄█████████▄▄████████"
+echo "  ╚═░▒▒═══░░░░════════════════════════"
+echo ""
+echo "  ZEX OS v1.0.0 - Advanced Security Distribution"
+echo "  Type 'zex' for system information"
+echo "  Type 'zexstatus' for system status"
+echo "  Type 'zexscan' to run network scanner"
+echo ""
+EOF
+
+chmod +x /etc/profile.d/zex-motd.sh
+
+echo ""
+echo "=============================================="
+echo "  ZEX OS: All customizations applied!"
+echo "=============================================="

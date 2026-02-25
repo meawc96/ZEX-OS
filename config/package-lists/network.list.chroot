@@ -1,0 +1,32 @@
+# ZEX OS - Network Security Tools
+# Network Scanning & Enumeration
+
+nmap
+netdiscover
+arp-scan
+masscan
+zenmap
+netcat-openbsd
+socat
+dnsmap
+dnsenum
+fierce
+theHarvester
+maltego
+
+# Network Sniffing & MITM
+ettercap-graphical
+dsniff
+mitmproxy
+wireshark
+tcpdump
+
+# WiFi Tools
+aircrack-ng
+wifite
+reaver
+pixiewps
+cowpatty
+hostapd
+mdk3
+airmon-ng

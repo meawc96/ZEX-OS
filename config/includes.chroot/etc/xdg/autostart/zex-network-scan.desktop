@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ZEX Network Scanner
+Comment=ZEX OS Quick Network Scanner
+Exec=/usr/local/bin/zexscan --daemon
+Icon=network-server
+Terminal=false
+Categories=Network;Security;
+StartupNotify=false
+X-GNOME-Autostart-enabled=false
